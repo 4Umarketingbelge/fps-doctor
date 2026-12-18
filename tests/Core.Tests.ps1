@@ -38,3 +38,10 @@ It 'all PowerShell files are UTF-8 with BOM (PS 5.1 needs it for Cyrillic)' {
         Assert-True ($b.Length -ge 3 -and $b[0] -eq 0xEF -and $b[1] -eq 0xBB -and $b[2] -eq 0xBF) "$($f.Name) has no UTF-8 BOM"
     }
 }
+
+It 'every Tip used by a check has an anchor in docs/TIPS.md' {
+    $tips = Get-Content (Join-Path $RepoRoot 'docs\TIPS.md') -Raw -Encoding UTF8
+    $src = (Get-ChildItem (Join-Path $RepoRoot 'src\Checks') -Filter *.ps1 | Get-Content -Raw) -join "`n"
+    $ids = [regex]::Matches($src, "-Tip '([^']+)'") | ForEach-Object { $_.Groups[1].Value } | Sort-Object -Unique
+    foreach ($id in $ids) { Assert-True ($tips -match "<a id=""$id""></a>") "TIPS.md has no anchor for $id" }
+}

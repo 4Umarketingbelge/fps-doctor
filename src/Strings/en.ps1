@@ -46,9 +46,9 @@
     'ram.single.fix'            = 'A matching second stick (dual-channel) often gives 10-20% more FPS, especially on Ryzen and integrated graphics.'
     'ram.ok.title'              = '{0} GB of RAM in {1} sticks'
 
-    'disk.critical.title'       = 'System drive {0} is almost full: {1} GB free ({2}%)'
+    'disk.critical.title'       = 'System drive {0}: is almost full, {1} GB free ({2}%)'
     'disk.critical.fix'         = 'Free up at least 15-20%: Settings > System > Storage > Cleanup recommendations. A full drive causes stutters.'
-    'disk.low.title'            = 'System drive {0} is getting full: {1} GB free ({2}%)'
+    'disk.low.title'            = 'System drive {0}: is getting full, {1} GB free ({2}%)'
     'disk.low.fix'              = 'Free up some space: Settings > System > Storage > Cleanup recommendations.'
     'disk.hdd.title'            = 'Windows is installed on a hard drive (HDD)'
     'disk.hdd.fix'              = 'An SSD barely changes average FPS, but removes stutters and long loading. Even a cheap SATA SSD is a huge upgrade.'
