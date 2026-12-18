@@ -39,6 +39,27 @@ It 'all PowerShell files are UTF-8 with BOM (PS 5.1 needs it for Cyrillic)' {
     }
 }
 
+It 'dist/fps-doctor.ps1 is plain ASCII with no BOM (so irm | iex works)' {
+    $b = [System.IO.File]::ReadAllBytes((Join-Path $RepoRoot 'dist\fps-doctor.ps1'))
+    Assert-True ($b[0] -ne 0xEF) 'dist starts with a BOM'
+    Assert-True (@($b | Where-Object { $_ -gt 0x7F }).Count -eq 0) 'dist has non-ASCII bytes'
+}
+
+It 'dist keeps the Russian and emoji text exact after escaping' {
+    $dist = Join-Path $RepoRoot 'dist\fps-doctor.ps1'
+    $probe = @"
+`$t = [IO.File]::ReadAllText('$dist') -replace 'Invoke-FpsDoctor @args\s*$', ''
+Invoke-Expression `$t
+`$v = @(`$script:FpsStrings['ru']['app.tagline'], `$script:FpsMarkdownIcon['Bad'])
+(`$v | ForEach-Object { ([int[]]`$_.ToCharArray()) -join ',' }) -join ';'
+"@
+    $enc = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($probe))
+    $got = (& powershell -NoProfile -NonInteractive -EncodedCommand $enc | Out-String).Trim()
+    $want = (@($script:FpsStrings['ru']['app.tagline'], $script:FpsMarkdownIcon['Bad']) |
+        ForEach-Object { ([int[]]$_.ToCharArray()) -join ',' }) -join ';'
+    Assert-Equal $want $got
+}
+
 It 'every Tip used by a check has an anchor in docs/TIPS.md' {
     $tips = Get-Content (Join-Path $RepoRoot 'docs\TIPS.md') -Raw -Encoding UTF8
     $src = (Get-ChildItem (Join-Path $RepoRoot 'src\Checks') -Filter *.ps1 | Get-Content -Raw) -join "`n"
